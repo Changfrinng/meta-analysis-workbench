@@ -51,6 +51,7 @@ pre,.scroll{overflow-x:auto}
 #gate .gb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 #gate button{min-height:120px;border-radius:14px;border:2px solid #2b4290;background:#13296a;color:#fff;text-align:left;padding:18px 22px;display:grid;gap:6px;align-content:center}
 #gate button b{font:700 26px/1.1 "Red Hat Display",system-ui,sans-serif}#gate button small{font-size:15px;color:#c9d3f0}
+#gate .gstat{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:14px;color:#c9d3f0;margin-top:-10px}#gate .gstat b{color:#fff}#gate .gstat img{height:20px;vertical-align:middle;margin-left:6px}#gate .gstat [hidden]{display:none}
 #gate .dev{font-size:14px;color:#c9d3f0;border-top:1px solid #2b4290;padding-top:14px;max-width:none}
 #gate button:hover{border-color:var(--acc)}#gate button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
@@ -63,6 +64,7 @@ pre,.scroll{overflow-x:auto}
    <button type="button" data-gate="en"><b>English</b><small>English interface</small></button>
   </div>
   <p class="dev">開發者 Developer：CY ｜ 臺北醫學大學 Taipei Medical University</p>
+  <div class="gstat"><span id="gVisits" hidden>累計瀏覽人次 Total visits <span id="gBadge"></span></span><span>您的地區 Your region：<b id="gRegion">—</b></span></div>
  </div>
 </div>
 <div id="moved" hidden style="background:#e0115f;color:#fff;padding:10px 20px;font-size:15px;text-align:center"><span id="movedTxt">本工具的正式版已移至公開網址，請改用並分享這個連結：</span> <a href="https://changfrinng.github.io/meta-analysis-workbench/" style="color:#fff;font-weight:700">changfrinng.github.io/meta-analysis-workbench</a></div>
@@ -1090,7 +1092,7 @@ function setLang(l, fromHash){
 { const h = location.hash.slice(1); let saved=null; try{ saved = localStorage.getItem('maLang'); }catch(e){}
   state.lang = (h==='en'||h==='zh') ? h : (hotData&&hotData.lang) || saved || (/^zh/i.test(navigator.language||'') ? 'zh' : 'en'); }
 { const h0 = location.hash.slice(1); if(h0!=='en' && h0!=='zh' && !(hotData && hotData.recs)){ $('#gate').hidden = false; setTimeout(()=>$('#gate button[data-gate="'+state.lang+'"]')?.focus(),0); } }
-$('#gate').addEventListener('click',e=>{ const b=e.target.closest('button[data-gate]'); if(!b) return; $('#gate').hidden = true; setLang(b.dataset.gate); $('#lang button[data-lang="'+b.dataset.gate+'"]')?.focus(); });
+$('#gate').addEventListener('click',e=>{ const b=e.target.closest('button[data-gate]'); if(!b) return; $('#gate').hidden = true; setLang(b.dataset.gate); renderPublic(); $('#lang button[data-lang="'+b.dataset.gate+'"]')?.focus(); });
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if((h==='en'||h==='zh') && h!==state.lang) setLang(h,true); });
 $('#lang').addEventListener('click',e=>{ const b=e.target.closest('button[data-lang]'); if(b) setLang(b.dataset.lang); });
 
@@ -1124,16 +1126,17 @@ function initPublicCounter(){
                 'https://hits.sh/changfrinng.github.io/meta-analysis-workbench.svg?label=visits'];
   let i = 0; const img = new Image(); img.alt = 'visits'; img.style.cssText = 'height:20px;vertical-align:middle';
   img.onerror = () => { i++; if(i < srcs.length) img.src = srcs[i]; };
-  img.onload = () => { ST.badge = img; const box=$('#stats'); box.hidden=false; renderPublic(); };
+  img.onload = () => { ST.badge = img; const box=$('#stats'); box.hidden=false; if(!$('#gate').hidden){ $('#gBadge').append(img); $('#gVisits').hidden=false; } else renderPublic(); };
   img.src = srcs[0];
 }
 function renderPublic(){
-  if(!ST.badge) return; $('#stTitle').textContent=T('使用統計','Usage statistics');
+  if(!ST.badge || !$('#gate').hidden) return; $('#stTitle').textContent=T('使用統計','Usage statistics');
   const tz = TZ==='Asia/Taipei' ? T('台灣','Taiwan') : (TZ||'—');
   const b=$('#stBody'); b.innerHTML = `<dl><div><dt>${esc(T('累計瀏覽人次','Total visits'))}</dt><dd id="stBadge"></dd></div><div><dt>${esc(T('您的地區（時區）','Your region (time zone)'))}</dt><dd>${esc(tz)}</dd></div></dl><p>${esc(T('匿名計數，不記錄姓名或位置。','Anonymous count; no names or locations are stored.'))}</p>`;
   $('#stBadge').append(ST.badge);
 }
 async function initStats(fresh){
+  { const r=$('#gRegion'); if(r) r.textContent = TZ==='Asia/Taipei' ? '台灣 Taiwan' : (TZ||'—'); }
   if(standalone){ initPublicCounter(); return; }
   { const bn=$('#moved'); if(bn){ bn.hidden=false; } }
   try{
