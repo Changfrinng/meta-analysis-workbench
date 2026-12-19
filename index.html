@@ -65,6 +65,7 @@ pre,.scroll{overflow-x:auto}
   <p class="dev">開發者 Developer：CY ｜ 臺北醫學大學 Taipei Medical University</p>
  </div>
 </div>
+<div id="moved" hidden style="background:#e0115f;color:#fff;padding:10px 20px;font-size:15px;text-align:center"><span id="movedTxt">本工具的正式版已移至公開網址，請改用並分享這個連結：</span> <a href="https://changfrinng.github.io/meta-analysis-workbench/" style="color:#fff;font-weight:700">changfrinng.github.io/meta-analysis-workbench</a></div>
 <header class="top" id="top">
  <div class="wrap">
   <div class="hrow"><h1 id="hTitle">統合分析工作台</h1><div class="seg lang" id="lang" role="group" aria-label="Language 語言"><button type="button" data-lang="zh" aria-pressed="true">中文</button><button type="button" data-lang="en" aria-pressed="false">English</button></div></div>
@@ -166,7 +167,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc2)}
 @media (max-width:600px){#stats{left:14px;right:14px;width:auto}}
 </style>
 <aside id="stats" hidden aria-live="polite"><details><summary id="stTitle">使用統計</summary><div id="stBody"></div></details></aside>
-<footer class="foot"><div class="wrap"><span><span id="devLab">開發者：</span><b>CY</b> ｜ <span id="devOrg">臺北醫學大學</span></span><span id="devNote">統計結果請由研究者確認後使用</span></div></footer>
+<footer class="foot"><div class="wrap"><span><span id="devLab">開發者：</span><b>CY</b> ｜ <span id="devOrg">臺北醫學大學</span></span><span><span id="pubLab">公開網址：</span><a href="https://changfrinng.github.io/meta-analysis-workbench/" style="color:#fff">changfrinng.github.io/meta-analysis-workbench</a></span><span id="devNote">統計結果請由研究者確認後使用</span></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /*!
@@ -1073,7 +1074,7 @@ function applyStatic(){
     'Upload an Excel file, paste from Excel, or enter data study by study. Continuous (MD, SMD) and dichotomous (RR, OR, RD) outcomes are supported with RevMan-style options: fixed or random effects, inverse variance, Mantel–Haenszel and Peto methods, confidence and prediction intervals, subgroup and sensitivity analyses, a draft GRADE rating, a calculator for deriving SDs, and a configurable Word report with all figures and tables.');
   set('#upTxt','上傳 Excel / CSV','Upload Excel / CSV'); set('#manual','貼上或手動輸入','Paste or enter data');
   set('#tpl','下載範本','Download template'); set('#demo','連續型範例','Continuous sample'); set('#demo2','二分類範例','Dichotomous sample');
-  set('#word','匯出 Word 報告','Export Word report'); set('#devLab','開發者：','Developer: '); renderStats(); set('#devOrg','臺北醫學大學 Taipei Medical University','Taipei Medical University'); set('#devNote','統計結果請由研究者確認後使用','Results should be verified by the review authors before use'); set('#helpSum','資料檔格式說明','Data file format');
+  set('#word','匯出 Word 報告','Export Word report'); set('#devLab','開發者：','Developer: '); renderStats(); renderPublic(); set('#pubLab','公開網址：','Public link: '); set('#movedTxt','本工具的正式版已移至公開網址，請改用並分享這個連結：','The official version has moved to a public link. Please use and share this link instead: '); set('#devOrg','臺北醫學大學 Taipei Medical University','Taipei Medical University'); set('#devNote','統計結果請由研究者確認後使用','Results should be verified by the review authors before use'); set('#helpSum','資料檔格式說明','Data file format');
   $('#tabs').setAttribute('aria-label', T('結果','Results'));
   $('#help').innerHTML = `<div class="scroll"><table class="stack"><thead><tr><th>${T('欄位名稱','Column')}</th><th>${T('必填','Required')}</th><th>${T('內容','Content')}</th></tr></thead><tbody>${HELP().map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
    <p class="small">${T('同一研究、同一結果出現兩列且對照組數值相同時（多臂試驗共用對照組），會依 Cochrane Handbook 自動合併介入組（連續型用合併公式，二分類則加總事件數與人數），避免對照組被重複計算。二分類結果中某一格為 0 時加 0.5 校正；兩組皆無事件的研究不納入 RR、OR 合併。欄位名稱不分大小寫，也接受 mean_e / m1 等常見寫法。',
@@ -1115,8 +1116,26 @@ async function flush(){
   if(ST.pend){ ST.pend=false; flush(); }
 }
 let ft=null; const bump = k => { if(!ST.mine) return; ST.mine[k]=(+ST.mine[k]||0)+1; ST.mine.last=today(); clearTimeout(ft); ft=setTimeout(flush, 1500); };
+const PUBLIC_URL = 'https://changfrinng.github.io/meta-analysis-workbench/';
+function initPublicCounter(){
+  // GitHub Pages / standalone: no-registration hit counters (first that loads is shown)
+  if(!/github\.io$/i.test(location.hostname)) return;
+  const srcs = ['https://visitor-badge.laobi.icu/badge?page_id=changfrinng.meta-analysis-workbench&left_text=visits',
+                'https://hits.sh/changfrinng.github.io/meta-analysis-workbench.svg?label=visits'];
+  let i = 0; const img = new Image(); img.alt = 'visits'; img.style.cssText = 'height:20px;vertical-align:middle';
+  img.onerror = () => { i++; if(i < srcs.length) img.src = srcs[i]; };
+  img.onload = () => { ST.badge = img; const box=$('#stats'); box.hidden=false; renderPublic(); };
+  img.src = srcs[0];
+}
+function renderPublic(){
+  if(!ST.badge) return; $('#stTitle').textContent=T('使用統計','Usage statistics');
+  const tz = TZ==='Asia/Taipei' ? T('台灣','Taiwan') : (TZ||'—');
+  const b=$('#stBody'); b.innerHTML = `<dl><div><dt>${esc(T('累計瀏覽人次','Total visits'))}</dt><dd id="stBadge"></dd></div><div><dt>${esc(T('您的地區（時區）','Your region (time zone)'))}</dt><dd>${esc(tz)}</dd></div></dl><p>${esc(T('匿名計數，不記錄姓名或位置。','Anonymous count; no names or locations are stored.'))}</p>`;
+  $('#stBadge').append(ST.badge);
+}
 async function initStats(fresh){
-  if(standalone) return;
+  if(standalone){ initPublicCounter(); return; }
+  { const bn=$('#moved'); if(bn){ bn.hidden=false; } }
   try{
     const db = await window.claude.use('db'), user = await window.claude.use('user'); if(!db || !user) return;
     ST.db=db; const id = await user.id(); renderStats();
